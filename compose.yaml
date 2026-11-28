@@ -1,0 +1,61 @@
+x-app: &app
+  build: .
+  init: true
+
+x-database-environment: &database-environment
+  DATABASE_URL: "postgresql+asyncpg://bot:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/aiogram_bot"
+
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: aiogram_bot
+      POSTGRES_USER: bot
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}"
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-55432}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "bot", "-d", "aiogram_bot"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+
+  migrate:
+    <<: *app
+    command: ["python", "-m", "alembic", "upgrade", "head"]
+    environment: *database-environment
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  bot:
+    <<: *app
+    command: ["python", "-m", "app"]
+    environment:
+      <<: *database-environment
+      TELEGRAM_BOT_TOKEN: "${TELEGRAM_BOT_TOKEN:-}"
+      DEFAULT_TIMEZONE: "${DEFAULT_TIMEZONE:-Asia/Bishkek}"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  scheduler:
+    <<: *app
+    command: ["python", "-m", "app.scheduler"]
+    environment:
+      <<: *database-environment
+      TELEGRAM_BOT_TOKEN: "${TELEGRAM_BOT_TOKEN:-}"
+      SCHEDULER_INTERVAL_SECONDS: "${SCHEDULER_INTERVAL_SECONDS:-2}"
+      SCHEDULER_BATCH_SIZE: "${SCHEDULER_BATCH_SIZE:-20}"
+      SCHEDULER_MAX_PARALLEL: "${SCHEDULER_MAX_PARALLEL:-5}"
+      SCHEDULER_SHUTDOWN_TIMEOUT_SECONDS: "${SCHEDULER_SHUTDOWN_TIMEOUT_SECONDS:-30}"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    stop_grace_period: 75s
+
+volumes:
+  postgres-data:
