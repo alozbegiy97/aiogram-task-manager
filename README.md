@@ -8,6 +8,8 @@
 - `/move номер` переносит срок. Можно использовать кнопку в списке или написать «перенеси задачу #77 на завтра в 10:00».
 - `/settings` меняет часовой пояс, настройки напоминаний и расписания сводок.
 
+[Screenshots](#screenshots)
+
 ## Запуск через Docker Compose на Windows 11
 
 1. Откройте PowerShell в корне проекта. Запустите Docker Desktop в режиме Linux-контейнеров. Проверьте команды `docker version` и `docker compose version`. [Установка Docker Desktop на Windows](https://docs.docker.com/desktop/setup/install/windows-install/).
@@ -63,3 +65,35 @@ docker compose up -d --wait postgres
 - `migrations` и `tests` — схема и автоматические проверки.
 
 В [TESTING.md](TESTING.md) описаны ручные сценарии, запуск тестов в PowerShell и пробное восстановление базы. Храните `.env`, секреты и резервные копии вне Git. Перед первым коммитом проверьте список подготовленных файлов через `git status --short` и содержимое индекса через `git diff --cached`.
+
+## Screenshots
+
+### Getting started
+
+**Welcome** — The bot greets a returning user and explains how to add a task.
+
+![A returning user opens the bot with /start](assets/screenshots/01-start.png)
+
+### Task views
+
+**Open tasks** — Pending and overdue tasks with inline actions.
+
+![Open and overdue tasks with complete, reschedule, and delete buttons](assets/screenshots/02-tasks.png)
+
+**Today's tasks** — Tasks due on the current local day.
+
+![The /today response lists tasks due today](assets/screenshots/03-today.png)
+
+### Reminders and controls
+
+**Deadline reminder** — The bot sends a notification when a task is due.
+
+![A task confirmation followed by a deadline reminder](assets/screenshots/05-reminder.png)
+
+**Command menu** — Telegram shows the commands and their descriptions.
+
+![Telegram's command menu with Russian descriptions](assets/screenshots/06-command-menu.png)
+
+**Settings** — Time zone, reminders, and summary schedules in one place.
+
+![Time zone, reminder, and summary settings in the bot chat](assets/screenshots/07-settings-readme.png)
